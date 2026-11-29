@@ -48,13 +48,13 @@ def bangun_cuaca(paths):
     for p in paths:
         try:
             df, meta = baca_power_csv(p)
-        except Exception:
-            dilewati.append(os.path.basename(p))
+        except Exception as e:
+            dilewati.append(f"{os.path.basename(p)}: {type(e).__name__}: {e}")
             continue
         bagian.append(df)
         metas.append(meta)
     if not bagian:
-        raise RuntimeError("Tidak ada file NASA POWER yang terbaca. Pastikan file CSV masih memiliki header asli NASA POWER.")
+        raise RuntimeError("Tidak ada file NASA POWER yang terbaca. Pastikan file CSV masih memiliki header asli NASA POWER. Detail: " + str(dilewati))
     raw = pd.concat(bagian, ignore_index=True).replace(-999, np.nan)
     raw["tanggal"] = (pd.to_datetime(raw["YEAR"].astype(int).astype(str), format="%Y")
                       + pd.to_timedelta(raw["DOY"].astype(int) - 1, unit="D"))
@@ -314,7 +314,9 @@ def tampil_per_lahan(d, tot=None):
 
 def inisialisasi():
     global cuaca, META, KLIM
-    paths = sorted(Path(__file__).parent.glob('*.csv'))
+    paths = sorted(Path(__file__).resolve().parent.rglob('POWER_Point_Daily_*.csv'))
+    if not paths:
+        raise RuntimeError('File CSV NASA POWER tidak ditemukan di repository.')
     cuaca, META = bangun_cuaca(paths)
     cuaca['et0'] = hitung_et0(cuaca, META['lintang'], META['elevasi'])
     KLIM = klimatologi_harian()
