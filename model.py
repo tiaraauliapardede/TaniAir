@@ -314,7 +314,7 @@ def tampil_per_lahan(d, tot=None):
 
 def inisialisasi():
     global cuaca, META, KLIM
-    paths = sorted((Path(__file__).parent / 'data').glob('*.csv'))
+    paths = sorted(Path(__file__).parent.glob('*.csv'))
     cuaca, META = bangun_cuaca(paths)
     cuaca['et0'] = hitung_et0(cuaca, META['lintang'], META['elevasi'])
     KLIM = klimatologi_harian()
